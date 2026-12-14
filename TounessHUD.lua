@@ -6,7 +6,21 @@ local spellId1 = 10890 -- Priest Fear
 local spellId2 = 10942 -- Priest anti-aggro
 
 -- local frame = ns.CreateIconFrame(spellId1)
-local frame = ns.CreateIconFrame(spellId2)
+local frame = ns.CreateCdWidget(spellId1)
+frame:RunCooldown(10)
+
+-- -- to be able to move by mouse
+-- frame:SetMovable(true)
+-- frame:EnableMouse(true)
+-- frame:RegisterForDrag("LeftButton")
+-- frame:SetScript("OnDragStart", function(self, button)
+--     self:StartMoving()
+--     print("OnDragStart", button)
+-- end)
+-- frame:SetScript("OnDragStop", function(self)
+--     self:StopMovingOrSizing()
+--     print("OnDragStop")
+-- end)
 
 -- local cdInfo = C_Spell.GetSpellCooldown(swdId)
 -- print(string.format("Duration: %.2f seconds", cdInfo.duration))

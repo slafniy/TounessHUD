@@ -4,7 +4,7 @@ local DEFAULTS = {
     iconSize = 48
 }
 
-function ns.CreateIconFrame(spellId, iconSize)
+function ns.CreateCdWidget(spellId, iconSize)
     iconSize = iconSize or DEFAULTS.iconSize
 
     if spellId == nil then
@@ -26,5 +26,19 @@ function ns.CreateIconFrame(spellId, iconSize)
     texture:SetAllPoints(frame)
     texture:SetTexture(iconId)
 
-    return frame
+    -- cooldown frame
+    local cdFrame = CreateFrame("Cooldown", nil, frame, "CooldownFrameTemplate")
+    cdFrame:SetAllPoints(frame)
+    cdFrame:SetDrawEdge(false)
+
+    local obj = {}
+
+    --
+    -- "Methods" below
+    --
+    function obj:RunCooldown(cd)
+        cdFrame:SetCooldown(GetTime(), cd)
+    end
+
+    return obj
 end
