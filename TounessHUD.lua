@@ -13,6 +13,9 @@ frame2:SetPosition(0, 49)
 C_Timer.After(1, function()
     frame2:RunCooldown(10)
 end)
+C_Timer.After(4, function()
+    frame2:CancelCooldown()
+end)
 
 
 -- -- to be able to move by mouse

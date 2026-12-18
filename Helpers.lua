@@ -52,6 +52,11 @@ function ns.CreateCdWidget(spellId, parent, iconSize)
         end)
     end
 
+    function obj:CancelCooldown()
+        cdFrame:Clear()
+        texture:SetDesaturated(false);
+    end
+
     function obj:SetPosition(x, y)
         frame:ClearAllPoints()
         frame:SetPoint("CENTER", frame:GetParent(), "CENTER", x, y)
