@@ -4,23 +4,25 @@ local DEFAULTS = {
     iconSize = 48
 }
 
-function ns.CreateCdWidget(spellId, iconSize)
+function ns.CreateCdWidget(spellId, parent, iconSize)
     iconSize = iconSize or DEFAULTS.iconSize
+
+    if parent == nil then
+        error("CdWidget parent cannot be nil!")
+    end
 
     if spellId == nil then
         error("spellId cannot be nil!")
-        return
     end
 
     local iconId = C_Spell.GetSpellTexture(spellId)
     if iconId == nil then
-        error(format("Cannot get icon for spellId=%s", tostring(spellId)))
-        return
+        error(string.format("Cannot get icon for spellId=%s", tostring(spellId)))
     end
 
-    local frame = CreateFrame("Frame", "nil", UIParent)
-    frame:SetSize(48, 48)
-    frame:SetPoint("CENTER", 0, 0)
+    local frame = CreateFrame("Frame", nil, UIParent)
+    frame:SetSize(iconSize, iconSize)
+    frame:SetPoint("CENTER", frame:GetParent(), "CENTER", 0, 0)
 
     local texture = frame:CreateTexture(nil, "ARTWORK")
     texture:SetAllPoints(frame)
@@ -31,13 +33,41 @@ function ns.CreateCdWidget(spellId, iconSize)
     cdFrame:SetAllPoints(frame)
     cdFrame:SetDrawEdge(false)
 
+
     local obj = {}
 
     --
     -- "Methods" below
     --
     function obj:RunCooldown(cd)
+        if cd == nil or cd < 0 then
+            error(string.format("Unexpected cd value: %s", cd))
+        end
+        texture:SetDesaturated(true)
+
         cdFrame:SetCooldown(GetTime(), cd)
+        
+        C_Timer.After(cd, function()
+            texture:SetDesaturated(false)
+        end)
+    end
+
+    function obj:SetPosition(x, y)
+        frame:ClearAllPoints()
+        frame:SetPoint("CENTER", frame:GetParent(), "CENTER", x, y)
+    end
+
+    return obj
+end
+
+function ns.CreateDynamicGroup(parent)
+    parent = parent or UIParent
+    local frame = CreateFrame("Frame", nil, parent)
+
+    local obj = {}
+
+    function obj:AddCdWidget(icon)
+
     end
 
     return obj

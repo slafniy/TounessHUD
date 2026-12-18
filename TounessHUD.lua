@@ -5,9 +5,15 @@ print("Hello from Touness HUD!")
 local spellId1 = 10890 -- Priest Fear
 local spellId2 = 10942 -- Priest anti-aggro
 
--- local frame = ns.CreateIconFrame(spellId1)
-local frame = ns.CreateCdWidget(spellId1)
-frame:RunCooldown(10)
+local frame = ns.CreateCdWidget(spellId1, UIParent)
+local frame2 = ns.CreateCdWidget(spellId2, UIParent)
+frame2:SetPosition(0, 49)
+
+
+C_Timer.After(1, function()
+    frame2:RunCooldown(10)
+end)
+
 
 -- -- to be able to move by mouse
 -- frame:SetMovable(true)
