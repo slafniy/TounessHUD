@@ -1,8 +1,11 @@
 local addonName, ns = ...
 
 local DEFAULTS = {
-    iconSize = 48
+    iconSize = 48,
+    iconSpacing = 1
 }
+
+ns.DEFAULTS = DEFAULTS
 
 function ns.CreateCdWidget(spellId, parent, iconSize)
     iconSize = iconSize or DEFAULTS.iconSize
@@ -34,7 +37,14 @@ function ns.CreateCdWidget(spellId, parent, iconSize)
     cdFrame:SetDrawEdge(false)
 
 
-    local obj = {}
+    local obj = {
+        baseCd = nil,
+        actualCd = nil
+    }
+
+    -- Get base cd as a fail-safe option
+    obj.baseCd = GetSpellBaseCooldown(spellId) / 1000
+    print(string.format("Base %s cd = %s sec", spellId, obj.baseCd))
 
     --
     -- "Methods" below
