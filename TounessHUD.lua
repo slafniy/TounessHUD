@@ -6,7 +6,7 @@ print("Hello from Touness HUD!")
 local SPELL_PARAMS = {
     { 10890, nil }, -- Priest Fear
     { 10942, nil }, -- Priest anti-aggro
-    { 10947, nil } -- Priest Mind Blast
+    { 10947, 4 } -- Priest Mind Blast
 }
 
 local frames = {}

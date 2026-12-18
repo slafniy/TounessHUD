@@ -3,7 +3,7 @@ local addonName, ns = ...
 local DEFAULTS = {
     iconSize = 48,
     iconSpacing = 1,
-    actualCdDelay = 0.5
+    durationShowThreshold = 0.33
 }
 
 ns.DEFAULTS = DEFAULTS
@@ -37,33 +37,13 @@ function ns.CreateCdWidget(spellParams, parent, iconSize)
     local cdFrame = CreateFrame("Cooldown", nil, frame, "CooldownFrameTemplate")
     cdFrame:SetAllPoints(frame)
     cdFrame:SetDrawEdge(false)
+    cdFrame:SetDrawBling(false)
+    
 
 
     local obj = {}
 
 
-
-    --
-    -- "Methods" below
-    --
-    -- function obj:RunCooldown(cd)
-    --     if cd == nil or cd < 0 then
-    --         error(string.format("Unexpected cd value: %s", cd))
-    --     end
-    --     texture:SetDesaturated(true)
-
-
-    --     cdFrame:SetCooldown(GetTime(), cd)
-
-    --     C_Timer.After(cd, function()
-    --         texture:SetDesaturated(false)
-    --     end)
-    -- end
-
-    -- function obj:CancelCooldown()
-    --     cdFrame:Clear()
-    --     texture:SetDesaturated(false);
-    -- end
 
     function obj:SetPosition(x, y)
         frame:ClearAllPoints()
@@ -86,16 +66,20 @@ function ns.CreateCdWidget(spellParams, parent, iconSize)
         texture:SetDesaturated(false)
     end)
 
+    local baseCd, _ = GetSpellBaseCooldown(spellId)
+    local showAfter = spellParams[2] or (1 - DEFAULTS.durationShowThreshold) * baseCd / 1000
+
     frame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
     frame:SetScript("OnEvent", function(self, event, unitTarget, castGUID, spellID, castBarID)
         if unitTarget == "player" and spellID == spellId then
             print("Player cast successful, spell: ", spellID)
             cdFrame:Hide()
             frame:Hide()
-            C_Timer.After(3, function()
+            C_Timer.After(showAfter, function()
                 cdFrame:Show()
                 frame:Show()
             end)
+            print(string.format("Callback to show %s after %s sec is set", spellId, showAfter))
         end
     end)
 
