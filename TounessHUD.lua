@@ -3,29 +3,20 @@ local addonName, ns = ...
 print("Hello from Touness HUD!")
 
 -- ordered list of spells we want to track
-local SPELLS = {
-    10890, -- Priest Fear
-    10942, -- Priest anti-aggro
-    10947  -- Priest Mind Blast
+local SPELL_PARAMS = {
+    { 10890, nil }, -- Priest Fear
+    { 10942, nil }, -- Priest anti-aggro
+    { 10947, nil } -- Priest Mind Blast
 }
 
 local frames = {}
-for i, spellId in ipairs(SPELLS) do
-    frames[i] = ns.CreateCdWidget(spellId, UIParent)
+for i, spellParams in ipairs(SPELL_PARAMS) do
+    frames[i] = ns.CreateCdWidget(spellParams, UIParent)
     frames[i]:SetPosition(0, i * (ns.DEFAULTS.iconSize + ns.DEFAULTS.iconSpacing))
 end
 
 
--- frame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
--- frame:SetScript("OnEvent", function(self, event, unitTarget, castGUID, spellID, castBarID)
---     if unitTarget == "player" then
---         print("Player cast successful, spell: ", spellID)
 
---         C_Timer.After(0.5, function()
---             print("0.5 sec after cast!")
---         end)
---     end
--- end)
 
 -- C_Timer.After(1, function()
 --     frame2:RunCooldown(10)
