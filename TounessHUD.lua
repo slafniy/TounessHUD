@@ -18,7 +18,7 @@ local frames = {}
 for i, spellParams in ipairs(SPELL_PARAMS) do
     frames[i] = ns.CreateCdWidget(spellParams[1], UIParent)
     frames[i]:SetPosition(i * (ns.DEFAULTS.iconSize + ns.DEFAULTS.iconSpacing) -
-        (#SPELL_PARAMS * (ns.DEFAULTS.iconSize + ns.DEFAULTS.iconSpacing) / 2 + ns.DEFAULTS.iconSize / 2), -120)
+        (#SPELL_PARAMS * (ns.DEFAULTS.iconSize + ns.DEFAULTS.iconSpacing) / 2 + ns.DEFAULTS.iconSize / 2), -98)
     
     if spellParams[3] == ns.TRACK_TYPE.SPELL then
         ns.AddSpellTracker(frames[i], spellParams[1], spellParams[2])    

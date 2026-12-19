@@ -49,7 +49,7 @@ end
 
 function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
     cdWidget:Hide()
-    cdWidget.debuffsTable = {} -- to save time when debuf ends
+    cdWidget.debuffsTable = {} -- to save time when debuf started
     local debuffsTable = cdWidget.debuffsTable
     local durationSec = 24 -- TODO: adjust for each spell
 
@@ -69,10 +69,10 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
         end
 
         -- debuff exists and not expired
-        local endTime = debuffParams[1]
-        local durationLeft = endTime - GetTime()
+        local startTime = debuffParams[1]
+        local durationLeft = (startTime + durationSec) - GetTime()
         if durationLeft < showThreshold then  -- debuff fades soon enough, should show frame and cd
-            cdWidget.cdFrame:SetCooldown(GetTime(), durationLeft)
+            cdWidget.cdFrame:SetCooldown(startTime, durationSec)
             cdWidget:Show(true)
             return
         end
@@ -92,7 +92,7 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
             UpdateDebuffCooldownVisualState()
         end)
 
-        debuffsTable[targetGUID] = { GetTime() + durationSec, cb }
+        debuffsTable[targetGUID] = { GetTime(), cb }
         print("Debuff ", spellId, " duration on target ", targetGUID, " is ", durationSec, " sec")
 
         -- to show the debuff when needed

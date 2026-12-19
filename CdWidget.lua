@@ -1,7 +1,7 @@
 local addonName, ns = ...
 
 local DEFAULTS = {
-    iconSize = 48,
+    iconSize = 45,
     iconSpacing = 1,
     durationShowThreshold = 0.33
 }

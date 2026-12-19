@@ -1,5 +1,6 @@
 local addonName, ns = ...
 
+-- this is the "hack" which allows us to check if the target has our debuff
 function ns.IsCdmDebuffActive(spellId)
     for _, child in ipairs({ EssentialCooldownViewer:GetChildren() }) do
         if child and child.auraInstanceID then
