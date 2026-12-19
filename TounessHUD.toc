@@ -4,4 +4,6 @@
 ## Author: slafniy
 
 Helpers.lua
+CdWidget.lua
+Trackers.lua
 TounessHUD.lua
