@@ -86,7 +86,9 @@ function ns.CreateCdWidget(spellParams, parent, iconSize)
         obj.isHidden = true
     end
 
-    function obj:Show()
+    function obj:Show(desaturated)
+        desaturated = desaturated or false
+        texture:SetDesaturated(desaturated)
         frame:Show()
         cdFrame:Show()
         obj.isHidden = false
@@ -109,7 +111,7 @@ function ns.CreateCdWidget(spellParams, parent, iconSize)
     end
 
     local function UpdateDebuffCooldownVisualState()
-        local showThreshold = 12 -- TODO: adjust for each spell
+        local showThreshold = 18 -- TODO: adjust for each spell
         cdFrame:Clear()
 
         local targetGuid = GetCurrentTargetGuidOrNil()
@@ -129,7 +131,8 @@ function ns.CreateCdWidget(spellParams, parent, iconSize)
         local durationLeft = endTime - GetTime()
         if durationLeft < showThreshold then  -- debuff fades soon enough, should show frame and cd
             cdFrame:SetCooldown(GetTime(), durationLeft)
-            obj:Show()
+            obj:Show(true)
+            return
         end
         
         obj:Hide() -- debuff exists but is not going to fade soon
