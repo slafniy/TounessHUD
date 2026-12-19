@@ -154,6 +154,10 @@ function ns.CreateCdWidget(spellParams, parent, iconSize)
 
         debuffsTable[targetGUID] = { GetTime() + durationSec, cb }
         print("Debuff ", spellId, " duration on target ", targetGUID, " is ", durationSec, " sec")
+
+        -- to show the debuff when needed
+        C_Timer.After(durationSec - spellParams[2], UpdateDebuffCooldownVisualState)
+
     end
 
     if trackType == TRACK_TYPE.SPELL then
