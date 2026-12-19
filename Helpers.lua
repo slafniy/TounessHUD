@@ -109,15 +109,30 @@ function ns.CreateCdWidget(spellParams, parent, iconSize)
     end
 
     local function UpdateDebuffCooldownVisualState()
-        local showThreshold = 4 -- TODO: adjust for each spell
+        local showThreshold = 12 -- TODO: adjust for each spell
+        cdFrame:Clear()
 
-        -- there is no active defuff for the current target
-        if debuffsTable[targetGUID] == nil then
-
+        local targetGuid = GetCurrentTargetGuidOrNil()
+        if targetGuid == nil then -- we have no valid target
+            obj:Hide()
+            return
         end
 
-        -- cdFrame:Clear()
-        -- cdFrame:SetCooldown(GetTime(), durationSec)
+        local debuffParams = debuffsTable[targetGuid]
+        if debuffParams == nil then -- debuff is expired or never existed on this target
+            obj:Show()
+            return
+        end
+
+        -- debuff exists and not expired
+        local endTime = debuffParams[1]
+        local durationLeft = endTime - GetTime()
+        if durationLeft < showThreshold then  -- debuff fades soon enough, should show frame and cd
+            cdFrame:SetCooldown(GetTime(), durationLeft)
+            obj:Show()
+        end
+        
+        obj:Hide() -- debuff exists but is not going to fade soon
     end
 
     local function UpdateDebuffsTable(targetGUID)
@@ -194,22 +209,7 @@ function ns.CreateCdWidget(spellParams, parent, iconSize)
 
             if event == "PLAYER_TARGET_CHANGED" then
                 print("target changed handler")
-                if not UnitExists("target") then
-                    obj:Hide()
-                    return
-                end
-                local targetGUID = UnitGUID("target");
-                if not canaccessvalue(targetGUID) then
-                    print("Target GUID is secret!")
-                    return
-                end
-
-                if debuffsTable[targetGUID] == nil then
-                    obj:Show()
-                    return
-                end
-
-                obj:Hide()
+                UpdateDebuffCooldownVisualState()
             end
         end
 
