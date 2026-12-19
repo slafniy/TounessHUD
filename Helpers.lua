@@ -19,11 +19,11 @@ ns.TRACK_TYPE = TRACK_TYPE
 local function IsCdmDebuffActive(spellId)
     for _, child in ipairs({ EssentialCooldownViewer:GetChildren() }) do
         if child and child.auraInstanceID then
-            local instanceID = child.auraInstanceID
-            local unit = child.auraDataUnit
-            local cdID = child.cooldownID
-            if cdID then
-                local info = C_CooldownViewer.GetCooldownViewerCooldownInfo(cdID)
+            -- local instanceID = child.auraInstanceID
+            -- local unit = child.auraDataUnit  -- e.g. "target", not sure if I can use it
+            local cdId = child.cooldownID ---@diagnostic disable-line: undefined-field
+            if cdId then
+                local info = C_CooldownViewer.GetCooldownViewerCooldownInfo(cdId)
                 if info.spellID == spellId then
                     print("spellID ", info.spellID, "is active in CDM, auraInstanceID: ", child.auraInstanceID)
                     return true
@@ -70,11 +70,72 @@ function ns.CreateCdWidget(spellParams, parent, iconSize)
     cdFrame:SetDrawEdge(false)
     cdFrame:SetDrawBling(false)
 
-    local obj = {} -- return object that wraps all local context via closure
+    -- return object that wraps all local context via closure
+    local obj = {
+        isHidden = false
+    }
 
     function obj:SetPosition(x, y)
         frame:ClearAllPoints()
         frame:SetPoint("CENTER", frame:GetParent(), "CENTER", x, y)
+    end
+
+    function obj:Hide()
+        frame:Hide()
+        cdFrame:Hide()
+        obj.isHidden = true
+    end
+
+    function obj:Show()
+        frame:Show()
+        cdFrame:Show()
+        obj.isHidden = false
+    end
+
+    local debuffsTable = {} -- save when debuf ends
+
+    -- returns target GUID if target exists, not dead, can be attacked and the GUID is not secret, otherwise returns nil
+    local function GetCurrentTargetGuidOrNil()
+        if not UnitExists("target") or UnitIsDead("target") or not UnitCanAttack("player", "target") then
+            return nil
+        end
+
+        local targetGUID = UnitGUID("target")
+        if not canaccessvalue(targetGUID) then
+            return nil
+        end
+
+        return targetGUID
+    end
+
+    local function UpdateDebuffCooldownVisualState()
+        local showThreshold = 4 -- TODO: adjust for each spell
+
+        -- there is no active defuff for the current target
+        if debuffsTable[targetGUID] == nil then
+
+        end
+
+        -- cdFrame:Clear()
+        -- cdFrame:SetCooldown(GetTime(), durationSec)
+    end
+
+    local function UpdateDebuffsTable(targetGUID)
+        local durationSec = 24 -- TODO: adjust for each spell
+
+        -- cancel previous cb
+        if debuffsTable[targetGUID] ~= nil then
+            debuffsTable[targetGUID][2]:Cancel()
+        end
+
+        -- callback to remove the debuff from the table if it faded
+        local cb = C_Timer.NewTimer(durationSec, function()
+            debuffsTable[targetGUID] = nil
+            UpdateDebuffCooldownVisualState()
+        end)
+
+        debuffsTable[targetGUID] = { GetTime() + durationSec, cb }
+        print("Debuff ", spellId, " duration on target ", targetGUID, " is ", durationSec, " sec")
     end
 
     if trackType == TRACK_TYPE.SPELL then
@@ -113,66 +174,47 @@ function ns.CreateCdWidget(spellParams, parent, iconSize)
     end
 
     if trackType == TRACK_TYPE.DEBUFF then
-        local debuffsTable = {}
-        -- frame:Hide()
-        -- cdFrame:Hide()
+        obj:Hide()
 
         local function OnEvent(self, event, ...)
-            if event == "UNIT_AURA" then
-                if UnitExists("target") then
-                    local targetGUID = UnitGUID("target")
-                    local isActive = IsCdmDebuffActive(spellId)
-                    if isActive and canaccessvalue(targetGUID) and debuffsTable[targetGUID] == nil then
-                        debuffsTable[targetGUID] = true
-                        print("Added spell ", spellId, " on target ", targetGUID)
-                    end
-                end
-                
-            end
+            if event == "SPELL_UPDATE_COOLDOWN" then
+                local spellID, baseSpellID, category, startRecoveryCategory, itemID = ...
 
-            if event == "UNIT_AURA_BLOCKED" then
-                print("Unit aura blocked!")
+                if spellID ~= spellId then
+                    return
+                end
+
+                local targetGUID = GetCurrentTargetGuidOrNil()
+                local isActive = IsCdmDebuffActive(spellId)
+                if isActive and targetGUID ~= nil then
+                    UpdateDebuffsTable(targetGUID)
+                    obj:Hide()
+                end
             end
 
             if event == "PLAYER_TARGET_CHANGED" then
                 print("target changed handler")
+                if not UnitExists("target") then
+                    obj:Hide()
+                    return
+                end
+                local targetGUID = UnitGUID("target");
+                if not canaccessvalue(targetGUID) then
+                    print("Target GUID is secret!")
+                    return
+                end
 
-                -- local cdIds = EssentialCooldownViewer:GetCooldownIDs()
-                -- EssentialCooldownViewer.
+                if debuffsTable[targetGUID] == nil then
+                    obj:Show()
+                    return
+                end
 
-                -- for i, cdId in ipairs(cdIds) do
-                --     local cooldownInfo = C_CooldownViewer.GetCooldownViewerCooldownInfo(cdId)
-                --     print("cdId:", cdId, " spellId: ", cooldownInfo.spellID)
-                -- end
-
-                -- if UnitExists("target") then
-                --     local aura = C_UnitAuras.GetCooldownAuraBySpellID(10894)
-                --     if aura then
-                --         print("InstanceID: ", aura.auraInstanceID)
-                --     end
-                -- end
-
-
-                -- local cdIds = C_CooldownViewer.GetCooldownViewerCategorySet(Enum.CooldownViewerCategory.Essential)
-                -- for i, cdId in ipairs(cdIds) do
-                --     local cooldownInfo = C_CooldownViewer.GetCooldownViewerCooldownInfo(cdId)
-                --     print(cooldownInfo.spellID)
-                -- end
-                -- if not UnitExists("target") then
-                --     return
-                -- end
-
-                -- local aura = C_UnitAuras.GetUnitAuraBySpellID("target", spellId)
-                -- if aura == nil then
-                --     print("paint not found")
-                --     return
-                -- end
-
-                -- print("painf found, instance id is ", aura.auraInstanceID)
+                obj:Hide()
             end
         end
 
-        frame:RegisterEvent("UNIT_AURA")
+        -- frame:RegisterEvent("UNIT_AURA")
+        frame:RegisterEvent("SPELL_UPDATE_COOLDOWN")
         frame:RegisterEvent("PLAYER_TARGET_CHANGED")
         frame:SetScript("OnEvent", OnEvent)
     end
