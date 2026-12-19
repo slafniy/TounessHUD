@@ -3,18 +3,32 @@ local addonName, ns = ...
 print("Hello from Touness HUD!")
 
 -- ordered list of spells we want to track
+-- {spellId, showCdAfterSec}
 local SPELL_PARAMS = {
-    { 10890, nil }, -- Priest Fear
-    { 10942, nil }, -- Priest anti-aggro
-    { 10947, 4 } -- Priest Mind Blast
+    { 10894,   nil, ns.TRACK_TYPE.DEBUFF }, -- Priest SWP
+    -- { 589, nil, ns.TRACK_TYPE.DEBUFF }, -- Priest SWP 1st level
+    -- { 10890, nil, ns.TRACK_TYPE.SPELL },  -- Priest Fear
+    -- { 10942, nil, ns.TRACK_TYPE.SPELL },  -- Priest anti-aggro
+    { 10947,   3,   ns.TRACK_TYPE.SPELL }, -- Priest Mind Blast
+    { 19280,   18,  ns.TRACK_TYPE.SPELL }, -- Priest Plague
+    { 1309636, 13,  ns.TRACK_TYPE.SPELL }  -- Priest SWD
 }
 
 local frames = {}
 for i, spellParams in ipairs(SPELL_PARAMS) do
     frames[i] = ns.CreateCdWidget(spellParams, UIParent)
-    frames[i]:SetPosition(0, i * (ns.DEFAULTS.iconSize + ns.DEFAULTS.iconSpacing))
+    frames[i]:SetPosition(i * (ns.DEFAULTS.iconSize + ns.DEFAULTS.iconSpacing) -
+        (#SPELL_PARAMS * (ns.DEFAULTS.iconSize + ns.DEFAULTS.iconSpacing) / 2 + ns.DEFAULTS.iconSize / 2), -120)
 end
 
+-- hide CDM
+hooksecurefunc(EssentialCooldownViewer, "SetAlpha", function(self, alpha)
+    if alpha ~= 0 then
+        self:SetAlpha(0)
+    end
+end)
+
+EssentialCooldownViewer:SetAlpha(0)
 
 
 
