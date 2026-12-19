@@ -8,21 +8,15 @@ local DEFAULTS = {
 
 ns.DEFAULTS = DEFAULTS
 
-function ns.CreateCdWidget(spellParams, parent, iconSize)
+function ns.CreateCdWidget(spellId, parent, iconSize)
     iconSize = iconSize or DEFAULTS.iconSize
 
     if parent == nil then
         error("CdWidget parent cannot be nil!")
     end
 
-    local spellId = spellParams[1]
     if spellId == nil then
         error("spellId cannot be nil!")
-    end
-
-    local trackType = spellParams[3]
-    if trackType == nil then
-        error(string.format("Track type doesn't set for spellId %s", spellId))
     end
 
     local iconId = C_Spell.GetSpellTexture(spellId)
@@ -74,15 +68,15 @@ function ns.CreateCdWidget(spellParams, parent, iconSize)
     return cdWidget
 end
 
-function ns.CreateDynamicGroup(parent)
-    parent = parent or UIParent
-    local frame = CreateFrame("Frame", nil, parent)
+-- function ns.CreateDynamicGroup(parent)
+--     parent = parent or UIParent
+--     local frame = CreateFrame("Frame", nil, parent)
 
-    local obj = {}
+--     local obj = {}
 
-    function obj:AddCdWidget(icon)
+--     function obj:AddCdWidget(icon)
 
-    end
+--     end
 
-    return obj
-end
+--     return obj
+-- end

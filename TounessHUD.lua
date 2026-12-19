@@ -16,9 +16,17 @@ local SPELL_PARAMS = {
 
 local frames = {}
 for i, spellParams in ipairs(SPELL_PARAMS) do
-    frames[i] = ns.CreateCdWidget(spellParams, UIParent)
+    frames[i] = ns.CreateCdWidget(spellParams[1], UIParent)
     frames[i]:SetPosition(i * (ns.DEFAULTS.iconSize + ns.DEFAULTS.iconSpacing) -
         (#SPELL_PARAMS * (ns.DEFAULTS.iconSize + ns.DEFAULTS.iconSpacing) / 2 + ns.DEFAULTS.iconSize / 2), -120)
+    
+    if spellParams[3] == ns.TRACK_TYPE.SPELL then
+        ns.AddSpellTracker(frames[i], spellParams[1], spellParams[2])    
+    end
+
+    if spellParams[3] == ns.TRACK_TYPE.DEBUFF then
+        ns.AddDebuffTracker(frames[i], spellParams[1], spellParams[2])
+    end
 end
 
 -- hide CDM

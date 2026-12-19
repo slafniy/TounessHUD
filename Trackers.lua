@@ -9,7 +9,7 @@ local TRACK_TYPE = {
 ns.TRACK_TYPE = TRACK_TYPE
 
 function ns.AddSpellTracker(cdWidget, spellId, showAfter)
-    local frame = cdWidget:frame
+    local frame = cdWidget.frame
     local cdFrame = cdWidget.cdFrame
     local texture = cdWidget.texture
     
@@ -54,7 +54,6 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
     local durationSec = 24 -- TODO: adjust for each spell
 
     local function UpdateDebuffCooldownVisualState()
-        local showThreshold = 18 -- TODO: adjust for each spell
         cdWidget.cdFrame:Clear()
 
         local targetGuid = ns.GetCurrentTargetGuidOrNil()
