@@ -9,42 +9,37 @@ local TRACK_TYPE = {
 ns.TRACK_TYPE = TRACK_TYPE
 
 function ns.AddSpellTracker(cdWidget, spellId, showAfter)
-    local frame = cdWidget.frame
-    local cdFrame = cdWidget.cdFrame
-    local texture = cdWidget.texture
-    
-    cdFrame:SetScript("OnEvent", function(_, event)
-        local durationObj = C_Spell.GetSpellCooldownDuration(spellId, true)
-        cdFrame:SetCooldownFromDurationObject(durationObj, true)
-    end)
-
-    cdFrame:HookScript("OnShow", function()
-        texture:SetDesaturated(true)
-    end)
-    cdFrame:HookScript("OnHide", function()
-        texture:SetDesaturated(false)
-    end)
-
-    cdFrame:RegisterEvent("SPELL_UPDATE_COOLDOWN")
-    cdFrame:RegisterEvent("SPELL_UPDATE_CHARGES")
-    cdFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-
     local baseCd, _ = GetSpellBaseCooldown(spellId)
     local showAfter = showAfter or (1 - ns.DEFAULTS.durationShowThreshold) * baseCd / 1000
 
-    frame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
-    frame:SetScript("OnEvent", function(self, event, unitTarget, castGUID, spellID, castBarID)
-        if unitTarget == "player" and spellID == spellId then
-            print("Player cast successful, spell: ", spellID)
-            cdFrame:Hide()
-            frame:Hide()
-            C_Timer.After(showAfter, function()
-                cdFrame:Show()
-                frame:Show()
-            end)
-            print(string.format("Callback to show %s after %s sec is set", spellId, showAfter))
+    local function EventsHandler(self, event, ...)
+        if event == "UNIT_SPELLCAST_SUCCEEDED" then
+            local unitTarget, _, spellID, _ = ...
+            if unitTarget == "player" and spellID == spellId then
+                print("Player cast successful, spell: ", spellID)
+                cdWidget:Hide()
+                C_Timer.After(showAfter, function()
+                    cdWidget:Show()
+                end)
+                print(string.format("Callback to show %s after %s sec is set", spellId, showAfter))
+            end
         end
-    end)
+
+        if event == "PLAYER_ENTERING_WORLD" then
+            local durationObj = C_Spell.GetSpellCooldownDuration(spellId, true)
+            cdWidget:SetCooldownFromDurationObject(durationObj)
+        end
+
+        if event == "SPELL_UPDATE_COOLDOWN" then
+            local spellID, _, _, _, _ = ...
+            if spellID == spellId then
+                local durationObj = C_Spell.GetSpellCooldownDuration(spellId, true)
+                cdWidget:SetCooldownFromDurationObject(durationObj)
+            end
+        end
+    end
+
+    cdWidget:SetEventsHandler(EventsHandler, { "SPELL_UPDATE_COOLDOWN", "PLAYER_ENTERING_WORLD", "UNIT_SPELLCAST_SUCCEEDED" })
 end
 
 function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
@@ -73,7 +68,7 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
         local durationLeft = (startTime + durationSec) - GetTime()
         if durationLeft < showThreshold then  -- debuff fades soon enough, should show frame and cd
             cdWidget.cdFrame:SetCooldown(startTime, durationSec)
-            cdWidget:Show(true)
+            cdWidget:Show()
             return
         end
         

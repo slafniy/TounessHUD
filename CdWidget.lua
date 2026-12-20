@@ -38,12 +38,20 @@ function ns.CreateCdWidget(spellId, parent, iconSize)
     cdFrame:SetDrawEdge(false)
     cdFrame:SetDrawBling(false)
 
+
+    cdFrame:HookScript("OnShow", function()
+        texture:SetDesaturated(true)
+    end)
+    
+    cdFrame:HookScript("OnHide", function()
+        texture:SetDesaturated(false)
+    end)
+
     -- return object that wraps all local context via closure
     local cdWidget = {
         isHidden = false,
         frame = frame,
-        cdFrame = cdFrame,
-        texture = texture
+        cdFrame = cdFrame
     }
 
     function cdWidget:SetPosition(x, y)
@@ -57,13 +65,24 @@ function ns.CreateCdWidget(spellId, parent, iconSize)
         cdWidget.isHidden = true
     end
 
-    function cdWidget:Show(desaturated)
-        desaturated = desaturated or false
-        texture:SetDesaturated(desaturated)
+    function cdWidget:Show()
         frame:Show()
         cdFrame:Show()
         cdWidget.isHidden = false
     end
+
+    function cdWidget:SetEventsHandler(func, events)
+        for _, event in ipairs(events) do
+            frame:RegisterEvent(event)
+        end
+        frame:SetScript("OnEvent", func)
+    end
+
+    function cdWidget:SetCooldownFromDurationObject(durationObj)
+        cdFrame:SetCooldownFromDurationObject(durationObj, true)
+    end
+
+    
 
     return cdWidget
 end
