@@ -6,4 +6,5 @@
 Helpers.lua
 CdWidget.lua
 Trackers.lua
+DynamicGroup.lua
 TounessHUD.lua

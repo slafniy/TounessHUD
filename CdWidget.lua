@@ -11,6 +11,8 @@ ns.DEFAULTS = DEFAULTS
 function ns.CreateCdWidget(spellId, parent, iconSize)
     iconSize = iconSize or DEFAULTS.iconSize
 
+    local visibilityChangedCallback = nil
+
     if parent == nil then
         error("CdWidget parent cannot be nil!")
     end
@@ -24,9 +26,9 @@ function ns.CreateCdWidget(spellId, parent, iconSize)
         error(string.format("Cannot get icon for spellId=%s", tostring(spellId)))
     end
 
-    local frame = CreateFrame("Frame", nil, UIParent)
+    local frame = CreateFrame("Frame", nil, parent)
     frame:SetSize(iconSize, iconSize)
-    frame:SetPoint("CENTER", frame:GetParent(), "CENTER", 0, 0)
+    frame:SetPoint("CENTER", parent, "CENTER", 0, 0)
 
     local texture = frame:CreateTexture(nil, "ARTWORK")
     texture:SetAllPoints(frame)
@@ -54,7 +56,7 @@ function ns.CreateCdWidget(spellId, parent, iconSize)
 
     function cdWidget:SetPosition(x, y)
         frame:ClearAllPoints()
-        frame:SetPoint("CENTER", frame:GetParent(), "CENTER", x, y)
+        frame:SetPoint("CENTER", parent, "CENTER", x, y)
     end
 
     function cdWidget:Hide()
@@ -86,6 +88,10 @@ function ns.CreateCdWidget(spellId, parent, iconSize)
 
     function cdWidget:StopCooldown()
         cdFrame:Clear()    
+    end
+
+    function cdWidget:SetVisibilityChangedCallback(func)
+        visibilityChangedCallback = func
     end
 
     return cdWidget
