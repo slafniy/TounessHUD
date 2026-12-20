@@ -110,6 +110,7 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
 
         if event == "PLAYER_TARGET_CHANGED" then
             UpdateDebuffCooldownVisualState()
+            C_Timer.After(0.1, UpdateDebuffCooldownVisualState) -- to avoid possibe race because CDM isn't reliable
         end
     end
 

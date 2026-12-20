@@ -10,7 +10,6 @@ function ns.IsCdmDebuffActive(spellId)
             if cdId then
                 local info = C_CooldownViewer.GetCooldownViewerCooldownInfo(cdId)
                 if info.spellID == spellId then
-                    print("spellID ", info.spellID, "is active in CDM, auraInstanceID: ", child.auraInstanceID)
                     return true
                 end
             end

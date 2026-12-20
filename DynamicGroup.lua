@@ -6,8 +6,7 @@ function ns.CreateDynamicGroup(parent, iconSize, iconSpacing)
     local iconSpacing = iconSpacing or ns.DEFAULTS.iconSpacing
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetPoint("CENTER", parent, "CENTER", 0, -95)
-    frame:SetHeight(300)  -- TODO: set dynamic?
-    frame:SetWidth(300)
+    frame:SetHeight(iconSize)  -- TODO: set dynamic?
     local widgets = {}
 
     local obj = {}
@@ -20,11 +19,11 @@ function ns.CreateDynamicGroup(parent, iconSize, iconSpacing)
             end
         end
         local startXOffset = (#visibleWidgets * iconSize + (#visibleWidgets - 1) * iconSpacing) / -2 + iconSize / 2
-        print("start offset: ", startXOffset)
         for i = 0, #visibleWidgets - 1 do
             local currentXOffset = startXOffset + iconSize * i + iconSpacing * i
             visibleWidgets[i + 1]:SetPosition(currentXOffset, 0)
         end
+        frame:SetWidth(#visibleWidgets * iconSize + (#visibleWidgets - 1) * iconSpacing)
     end
 
     function obj:AddCdWidget(spellParams)
