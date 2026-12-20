@@ -43,6 +43,8 @@ end
 function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
     cdWidget:Hide()
     local durationSec = 24 -- TODO: adjust for each spell
+    local poller = nil
+    local pollEnd = nil
 
     local function HasValidTarget()
         if UnitExists("target") and not UnitIsDead("target") and UnitCanAttack("player", "target") then
@@ -51,22 +53,38 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
         return false
     end
 
-    local function ShowIfNoDebuff()
-        local function ShowInternal()
+    local function PollSomeTime()
+        local function Suicide()
+            poller:Cancel()
+            poller = nil
+            pollEnd = nil
+            -- print("Poller killed itself, time: ", GetTime())
+        end
+        
+        if poller ~= nil then
+            Suicide()
+            pollEnd = GetTime() + 0.51
+        end
+        
+        -- print("new poller, time: ", GetTime())
+        poller = C_Timer.NewTicker(0.1, function()
+            if pollEnd ~= nil and GetTime() > pollEnd then
+                Suicide()
+                return
+            end
+            
+            local prevState = cdWidget.isVisible
+
             if not HasValidTarget() or ns.IsCdmDebuffActive(spellId) then
-                return false
+                cdWidget:Hide()
             else
                 cdWidget:Show()
-                return true
             end
-        end
 
-        if not ShowInternal() then
-            C_Timer.After(0.1, function()
-                ShowInternal()
-            end)
-        end
-
+            if prevState ~= cdWidget.isVisible then
+                Suicide()
+            end
+        end)
     end
 
     local function OnEvent(self, event, ...)
@@ -75,12 +93,12 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
             if spellID ~= spellId then
                 return
             end
-            -- ShowIfNoDebuff()
+            PollSomeTime()
+            C_Timer.After(durationSec, PollSomeTime)
         end
 
         if event == "PLAYER_TARGET_CHANGED" then
-            cdWidget:Hide()
-            ShowIfNoDebuff()
+            PollSomeTime()
         end
     end
 

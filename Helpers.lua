@@ -10,13 +10,13 @@ function ns.IsCdmDebuffActive(spellId)
             if cdId then
                 local info = C_CooldownViewer.GetCooldownViewerCooldownInfo(cdId)
                 if info.spellID == spellId then
-                    print("Has debuff!")
+                    -- print("Has debuff!")
                     return true
                 end
             end
         end
     end
-    print("No debuff!")
+    -- print("No debuff!")
     return false
 end
 
