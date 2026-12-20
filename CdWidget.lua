@@ -51,7 +51,7 @@ function ns.CreateCdWidget(spellId, parent, iconSize)
 
     -- return object that wraps all local context via closure
     local cdWidget = {
-        isHidden = false
+        isVisible = true
     }
 
     function cdWidget:SetPosition(x, y)
@@ -62,13 +62,19 @@ function ns.CreateCdWidget(spellId, parent, iconSize)
     function cdWidget:Hide()
         frame:Hide()
         cdFrame:Hide()
-        cdWidget.isHidden = true
+        cdWidget.isVisible = false
+        if visibilityChangedCallback ~= nil then
+            visibilityChangedCallback()
+        end
     end
 
     function cdWidget:Show()
         frame:Show()
         cdFrame:Show()
-        cdWidget.isHidden = false
+        cdWidget.isVisible = true
+        if visibilityChangedCallback ~= nil then
+            visibilityChangedCallback()
+        end
     end
 
     function cdWidget:SetEventsHandler(func, events)

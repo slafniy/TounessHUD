@@ -16,12 +16,10 @@ function ns.AddSpellTracker(cdWidget, spellId, showAfter)
         if event == "UNIT_SPELLCAST_SUCCEEDED" then
             local unitTarget, _, spellID, _ = ...
             if unitTarget == "player" and spellID == spellId then
-                print("Player cast successful, spell: ", spellID)
                 cdWidget:Hide()
                 C_Timer.After(showAfter, function()
                     cdWidget:Show()
                 end)
-                print(string.format("Callback to show %s after %s sec is set", spellId, showAfter))
             end
         end
 
@@ -88,7 +86,6 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
         end)
 
         debuffsTable[targetGUID] = { GetTime(), cb }
-        print("Debuff ", spellId, " duration on target ", targetGUID, " is ", durationSec, " sec")
 
         -- to show the debuff when needed
         C_Timer.After(durationSec - showThreshold, UpdateDebuffCooldownVisualState)
@@ -112,7 +109,6 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
         end
 
         if event == "PLAYER_TARGET_CHANGED" then
-            print("target changed handler")
             UpdateDebuffCooldownVisualState()
         end
     end

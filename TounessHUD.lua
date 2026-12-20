@@ -16,22 +16,9 @@ local SPELL_PARAMS = {
 
 local mainGroup = ns.CreateDynamicGroup()
 
-for i, spellParams in ipairs(SPELL_PARAMS) do
-    local w = ns.CreateCdWidget(spellParams[1], mainGroup.frame)
-    -- frames[i]:SetPosition(i * (ns.DEFAULTS.iconSize + ns.DEFAULTS.iconSpacing) -
-    --     (#SPELL_PARAMS * (ns.DEFAULTS.iconSize + ns.DEFAULTS.iconSpacing) / 2 + ns.DEFAULTS.iconSize / 2), -98)
-    
-    if spellParams[3] == ns.TRACK_TYPE.SPELL then
-        ns.AddSpellTracker(w, spellParams[1], spellParams[2])
-    end
-
-    if spellParams[3] == ns.TRACK_TYPE.DEBUFF then
-        ns.AddDebuffTracker(w, spellParams[1], spellParams[2])
-    end
-
-    mainGroup:AddCdWidget(w)
+for _, spellParams in ipairs(SPELL_PARAMS) do
+    mainGroup:AddCdWidget(spellParams)
 end
-
 
 
 -- hide CDM

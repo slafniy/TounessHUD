@@ -1,24 +1,45 @@
 local addonName, ns = ...
 
-function ns.CreateDynamicGroup(parent)
-    parent = parent or UIParent
+function ns.CreateDynamicGroup(parent, iconSize, iconSpacing)
+    local parent = parent or UIParent
+    local iconSize = iconSize or ns.DEFAULTS.iconSize
+    local iconSpacing = iconSpacing or ns.DEFAULTS.iconSpacing
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetPoint("CENTER", parent, "CENTER", 0, -95)
     frame:SetHeight(300)  -- TODO: set dynamic?
     frame:SetWidth(300)
     local widgets = {}
 
-    local obj = {
-        frame = frame
-    }
+    local obj = {}
 
     local function UpdatePositions()
-        print("UpdatePositions called!")
+        local visibleWidgets = {}
+        for _, w in ipairs(widgets) do
+            if w.isVisible then
+                visibleWidgets[#visibleWidgets + 1] = w
+            end
+        end
+        local startXOffset = (#visibleWidgets * iconSize + (#visibleWidgets - 1) * iconSpacing) / -2 + iconSize / 2
+        print("start offset: ", startXOffset)
+        for i = 0, #visibleWidgets - 1 do
+            local currentXOffset = startXOffset + iconSize * i + iconSpacing * i
+            visibleWidgets[i + 1]:SetPosition(currentXOffset, 0)
+        end
     end
 
-    function obj:AddCdWidget(cdWidget)
-        widgets[#widgets + 1] = cdWidget
-        cdWidget:SetVisibilityChangedCallback(UpdatePositions)
+    function obj:AddCdWidget(spellParams)
+        local w = ns.CreateCdWidget(spellParams[1], frame, iconSize)
+        widgets[#widgets + 1] = w
+        w:SetVisibilityChangedCallback(UpdatePositions)
+
+        if spellParams[3] == ns.TRACK_TYPE.SPELL then
+            ns.AddSpellTracker(w, spellParams[1], spellParams[2])
+        end
+
+        if spellParams[3] == ns.TRACK_TYPE.DEBUFF then
+            ns.AddDebuffTracker(w, spellParams[1], spellParams[2])
+        end
+
         UpdatePositions()
     end
 
