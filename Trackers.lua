@@ -49,7 +49,7 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
     local durationSec = 24 -- TODO: adjust for each spell
 
     local function UpdateDebuffCooldownVisualState()
-        cdWidget.cdFrame:Clear()
+        cdWidget:StopCooldown()
 
         local targetGuid = ns.GetCurrentTargetGuidOrNil()
         if targetGuid == nil then -- we have no valid target
@@ -67,7 +67,7 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
         local startTime = debuffParams[1]
         local durationLeft = (startTime + durationSec) - GetTime()
         if durationLeft < showThreshold then  -- debuff fades soon enough, should show frame and cd
-            cdWidget.cdFrame:SetCooldown(startTime, durationSec)
+            cdWidget:SetCooldown(startTime, durationSec)
             cdWidget:Show()
             return
         end
@@ -97,7 +97,7 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
 
     local function OnEvent(self, event, ...)
         if event == "SPELL_UPDATE_COOLDOWN" then
-            local spellID, baseSpellID, category, startRecoveryCategory, itemID = ...
+            local spellID, _, _, _, _ = ...
 
             if spellID ~= spellId then
                 return
@@ -117,8 +117,5 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
         end
     end
 
-    -- frame:RegisterEvent("UNIT_AURA")
-    cdWidget.frame:RegisterEvent("SPELL_UPDATE_COOLDOWN")
-    cdWidget.frame:RegisterEvent("PLAYER_TARGET_CHANGED")
-    cdWidget.frame:SetScript("OnEvent", OnEvent)
+    cdWidget:SetEventsHandler(OnEvent, { "SPELL_UPDATE_COOLDOWN", "PLAYER_TARGET_CHANGED" })
 end

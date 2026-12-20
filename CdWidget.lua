@@ -49,9 +49,7 @@ function ns.CreateCdWidget(spellId, parent, iconSize)
 
     -- return object that wraps all local context via closure
     local cdWidget = {
-        isHidden = false,
-        frame = frame,
-        cdFrame = cdFrame
+        isHidden = false
     }
 
     function cdWidget:SetPosition(x, y)
@@ -82,7 +80,13 @@ function ns.CreateCdWidget(spellId, parent, iconSize)
         cdFrame:SetCooldownFromDurationObject(durationObj, true)
     end
 
-    
+    function cdWidget:SetCooldown(start, duration)
+        cdFrame:SetCooldown(start, duration)
+    end
+
+    function cdWidget:StopCooldown()
+        cdFrame:Clear()    
+    end
 
     return cdWidget
 end
