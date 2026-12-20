@@ -45,7 +45,6 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
     local durationSec = 24 -- TODO: adjust for each spell
     local poller = nil
     local pollEnd = nil
-    local debuffsCount = 0
 
     local function HasValidTarget()
         if UnitExists("target") and not UnitIsDead("target") and UnitCanAttack("player", "target") then
@@ -81,15 +80,6 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
                 cdWidget:Hide()
             else
                 cdWidget:Show()
-            end
-
-            if hasDebuff and prevState ~= cdWidget.isVisible then
-                debuffsCount = debuffsCount + 1
-                -- print("Debuffs count: ", debuffsCount)
-                C_Timer.After(durationSec, function()
-                    debuffsCount = debuffsCount - 1
-                    -- print("Debuffs count: ", debuffsCount)
-                end)
             end
 
             if prevState ~= cdWidget.isVisible then
