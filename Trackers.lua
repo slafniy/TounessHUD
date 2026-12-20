@@ -42,75 +42,45 @@ end
 
 function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
     cdWidget:Hide()
-    cdWidget.debuffsTable = {} -- to save time when debuf started
-    local debuffsTable = cdWidget.debuffsTable
     local durationSec = 24 -- TODO: adjust for each spell
 
-    local function UpdateDebuffCooldownVisualState()
-        cdWidget:StopCooldown()
-
-        local targetGuid = ns.GetCurrentTargetGuidOrNil()
-        if targetGuid == nil then -- we have no valid target
-            cdWidget:Hide()
-            return
+    local function HasValidTarget()
+        if UnitExists("target") and not UnitIsDead("target") and UnitCanAttack("player", "target") then
+            return true
         end
-
-        local debuffParams = debuffsTable[targetGuid]
-        if debuffParams == nil then -- debuff is expired or never existed on this target
-            cdWidget:Show()
-            return
-        end
-
-        -- debuff exists and not expired
-        local startTime = debuffParams[1]
-        local durationLeft = (startTime + durationSec) - GetTime()
-        if durationLeft < showThreshold then  -- debuff fades soon enough, should show frame and cd
-            cdWidget:SetCooldown(startTime, durationSec)
-            cdWidget:Show()
-            return
-        end
-        
-        cdWidget:Hide() -- debuff exists but is not going to fade soon
+        return false
     end
 
-    local function UpdateDebuffsTable(targetGUID)
-        -- cancel previous cb
-        if debuffsTable[targetGUID] ~= nil then
-            debuffsTable[targetGUID][2]:Cancel()
+    local function ShowIfNoDebuff()
+        local function ShowInternal()
+            if not HasValidTarget() or ns.IsCdmDebuffActive(spellId) then
+                return false
+            else
+                cdWidget:Show()
+                return true
+            end
         end
 
-        -- callback to remove the debuff from the table if it faded
-        local cb = C_Timer.NewTimer(durationSec, function()
-            debuffsTable[targetGUID] = nil
-            UpdateDebuffCooldownVisualState()
-        end)
-
-        debuffsTable[targetGUID] = { GetTime(), cb }
-
-        -- to show the debuff when needed
-        C_Timer.After(durationSec - showThreshold, UpdateDebuffCooldownVisualState)
+        if not ShowInternal() then
+            C_Timer.After(0.1, function()
+                ShowInternal()
+            end)
+        end
 
     end
 
     local function OnEvent(self, event, ...)
         if event == "SPELL_UPDATE_COOLDOWN" then
             local spellID, _, _, _, _ = ...
-
             if spellID ~= spellId then
                 return
             end
-
-            local targetGUID = ns.GetCurrentTargetGuidOrNil()
-            local isActive = ns.IsCdmDebuffActive(spellId)
-            if isActive and targetGUID ~= nil then
-                UpdateDebuffsTable(targetGUID)
-                cdWidget:Hide()
-            end
+            -- ShowIfNoDebuff()
         end
 
         if event == "PLAYER_TARGET_CHANGED" then
-            UpdateDebuffCooldownVisualState()
-            C_Timer.After(0.1, UpdateDebuffCooldownVisualState) -- to avoid possibe race because CDM isn't reliable
+            cdWidget:Hide()
+            ShowIfNoDebuff()
         end
     end
 

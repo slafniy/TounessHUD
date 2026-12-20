@@ -10,24 +10,26 @@ function ns.IsCdmDebuffActive(spellId)
             if cdId then
                 local info = C_CooldownViewer.GetCooldownViewerCooldownInfo(cdId)
                 if info.spellID == spellId then
+                    print("Has debuff!")
                     return true
                 end
             end
         end
     end
+    print("No debuff!")
     return false
 end
 
 -- returns target GUID if target exists, not dead, can be attacked and the GUID is not secret, otherwise returns nil
-function ns.GetCurrentTargetGuidOrNil()
-    if not UnitExists("target") or UnitIsDead("target") or not UnitCanAttack("player", "target") then
-        return nil
-    end
+-- function ns.GetCurrentTargetGuidOrNil()
+--     if not UnitExists("target") or UnitIsDead("target") or not UnitCanAttack("player", "target") then
+--         return nil
+--     end
 
-    local targetGUID = UnitGUID("target")
-    if not canaccessvalue(targetGUID) then
-        return nil
-    end
+--     local targetGUID = UnitGUID("target")
+--     if not canaccessvalue(targetGUID) then
+--         return nil
+--     end
 
-    return targetGUID
-end
+--     return targetGUID
+-- end
