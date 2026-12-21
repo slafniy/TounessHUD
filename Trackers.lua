@@ -44,6 +44,7 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
     cdWidget:Hide()
     local durationSec = 24 -- TODO: adjust for each spell
 
+    local updateDelaySec = 0.1
     local delayedUpdater = nil
     local lastTargetChangeTime = nil
     local lastSpellcastTime = nil
@@ -67,7 +68,7 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
         KillUpdater()
         
         -- print("new updater sheduled, time: ", GetTime())
-        delayedUpdater = C_Timer.NewTimer(0.1, function()
+        delayedUpdater = C_Timer.NewTimer(updateDelaySec, function()
             local currentTime = GetTime()
 
             local hasDebuff = ns.IsCdmDebuffActive(spellId)
@@ -109,7 +110,9 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
                 return
             end
             lastSpellcastTime = GetTime()
-            cdWidget:SetCooldown(lastSpellcastTime, durationSec)
+            C_Timer.After(updateDelaySec + 0.05, function()  -- to avoid seeing desaturated icon for a while
+                cdWidget:SetCooldown(lastSpellcastTime, durationSec)
+            end)
             local updateTime = durationSec - showThreshold
             -- print("Updater sheduled in ", updateTime, " sec")
             C_Timer.After(updateTime, UpdateAfterDelay)
