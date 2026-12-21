@@ -93,7 +93,7 @@ function ns.CreateCdWidget(spellId, parent, iconSize)
     end
 
     function cdWidget:StopCooldown()
-        cdFrame:Clear()    
+        cdFrame:Clear()
     end
 
     function cdWidget:SetVisibilityChangedCallback(func)
@@ -102,16 +102,3 @@ function ns.CreateCdWidget(spellId, parent, iconSize)
 
     return cdWidget
 end
-
--- function ns.CreateDynamicGroup(parent)
---     parent = parent or UIParent
---     local frame = CreateFrame("Frame", nil, parent)
-
---     local obj = {}
-
---     function obj:AddCdWidget(icon)
-
---     end
-
---     return obj
--- end

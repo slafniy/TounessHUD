@@ -5,7 +5,7 @@ print("Hello from Touness HUD!")
 -- ordered list of spells we want to track
 -- {spellId, showThreshold} - showThreshold for spells is "after N sec" and for buffs/debuffs is "when left less than"
 local SPELL_PARAMS = {
-    { 10894,   4, ns.TRACK_TYPE.DEBUFF }, -- Priest SWP
+    { 10894,   10, ns.TRACK_TYPE.DEBUFF }, -- Priest SWP
     -- { 589, nil, ns.TRACK_TYPE.DEBUFF }, -- Priest SWP 1st level
     -- { 10890, nil, ns.TRACK_TYPE.SPELL },  -- Priest Fear
     -- { 10942, nil, ns.TRACK_TYPE.SPELL },  -- Priest anti-aggro
