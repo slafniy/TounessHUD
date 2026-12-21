@@ -1,12 +1,10 @@
 local addonName, ns = ...
 
-local TRACK_TYPE = {
+ns.TRACK_TYPE = {
     SPELL = 0,
     BUFF = 1,
     DEBUFF = 2
 }
-
-ns.TRACK_TYPE = TRACK_TYPE
 
 function ns.AddSpellTracker(cdWidget, spellId, showAfter)
     local baseCd, _ = GetSpellBaseCooldown(spellId)

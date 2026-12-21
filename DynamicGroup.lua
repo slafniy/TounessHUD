@@ -27,16 +27,18 @@ function ns.CreateDynamicGroup(parent, iconSize, iconSpacing)
     end
 
     function obj:AddCdWidget(spellParams)
-        local w = ns.CreateCdWidget(spellParams[1], frame, iconSize)
+        local spellId, showAfter, trackType = unpack(spellParams)
+
+        local w = ns.CreateCdWidget(spellId, frame, iconSize)
         widgets[#widgets + 1] = w
         w:SetVisibilityChangedCallback(UpdatePositions)
 
-        if spellParams[3] == ns.TRACK_TYPE.SPELL then
-            ns.AddSpellTracker(w, spellParams[1], spellParams[2])
+        if trackType == ns.TRACK_TYPE.SPELL then
+            ns.AddSpellTracker(w, spellId, showAfter)
         end
 
-        if spellParams[3] == ns.TRACK_TYPE.DEBUFF then
-            ns.AddDebuffTracker(w, spellParams[1], spellParams[2])
+        if trackType == ns.TRACK_TYPE.DEBUFF then
+            ns.AddDebuffTracker(w, spellId, showAfter)
         end
 
         UpdatePositions()

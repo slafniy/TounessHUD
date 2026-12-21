@@ -2,35 +2,40 @@ local addonName, ns = ...
 
 print("Hello from Touness HUD!")
 
--- ordered list of spells we want to track
--- {spellId, showThreshold} - showThreshold for spells is "after N sec" and for buffs/debuffs is "when left less than"
-local SPELL_PARAMS = {
-    { 10894,   3.6, ns.TRACK_TYPE.DEBUFF }, -- Priest SWP
-    -- { 589, nil, ns.TRACK_TYPE.DEBUFF }, -- Priest SWP 1st level
-    -- { 10890, nil, ns.TRACK_TYPE.SPELL },  -- Priest Fear
-    -- { 10942, nil, ns.TRACK_TYPE.SPELL },  -- Priest anti-aggro
-    { 10947,   2.5,   ns.TRACK_TYPE.SPELL }, -- Priest Mind Blast
-    { 19280,   20.5,  ns.TRACK_TYPE.SPELL }, -- Priest Plague
-    { 1309636, 13,  ns.TRACK_TYPE.SPELL }  -- Priest SWD
-}
+-- local mainFrame = CreateFrame("Frame")
 
-local mainGroup = ns.CreateDynamicGroup()
+local function ReloadProfile()
+    local mainGroup = ns.CreateDynamicGroup()
 
-for _, spellParams in ipairs(SPELL_PARAMS) do
-    mainGroup:AddCdWidget(spellParams)
+    for _, spellTrackProfile in ipairs(ns.SPELL_TRACK_PROFILES) do
+        if spellTrackProfile.condition() then
+            print("Loading profile '", spellTrackProfile.name, "'")
+            for _, spellParams in ipairs(spellTrackProfile.mainGroup) do
+                mainGroup:AddCdWidget(spellParams)
+            end
+        end
+    end
 end
 
+local function HideCDM()
+    hooksecurefunc(EssentialCooldownViewer, "SetAlpha", function(self, alpha)
+        if alpha ~= 0 then
+            self:SetAlpha(0)
+        end
+    end)
 
--- hide CDM
-hooksecurefunc(EssentialCooldownViewer, "SetAlpha", function(self, alpha)
-    if alpha ~= 0 then
-        self:SetAlpha(0)
-    end
-end)
+    EssentialCooldownViewer:SetAlpha(0)
+end
 
-EssentialCooldownViewer:SetAlpha(0)
+HideCDM()
+ReloadProfile()
 
-
+-- TODO: conditional load without /reload
+-- mainFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+-- mainFrame:RegisterEvent("ACTIVE_COMBAT_CONFIG_CHANGED")
+-- mainFrame:SetScript("OnEvent", function()
+--     ReloadProfile()
+-- end)
 
 -- C_Timer.After(1, function()
 --     frame2:RunCooldown(10)
