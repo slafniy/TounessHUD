@@ -44,8 +44,7 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
     cdWidget:Hide()
     local durationSec = 24 -- TODO: adjust for each spell
 
-    local poller = nil
-    local pollEnd = nil
+    local delayedUpdater = nil
     local lastTargetChangeTime = nil
     local lastSpellcastTime = nil
 
@@ -56,28 +55,21 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
         return false
     end
 
-    local function KillPoller()
-        if poller ~= nil then
-            poller:Cancel()
+    local function KillUpdater()
+        if delayedUpdater ~= nil then
+            delayedUpdater:Cancel()
+            delayedUpdater = nil
+            -- print("Updater killed, time: ", GetTime())
         end
-        poller = nil
-        pollEnd = nil
-        print("Poller killed, time: ", GetTime())
     end
 
-    local function PollSomeTime()
-        KillPoller()
-        pollEnd = GetTime() + 0.2
+    local function UpdateAfterDelay()
+        KillUpdater()
         
-        print("new poller, time: ", GetTime())
-        poller = C_Timer.NewTicker(0.1, function()
+        -- print("new updater sheduled, time: ", GetTime())
+        delayedUpdater = C_Timer.NewTimer(0.1, function()
             local currentTime = GetTime()
-            if pollEnd ~= nil and currentTime > pollEnd then
-                KillPoller()
-                return
-            end
-            
-            local prevState = cdWidget.isVisible
+
             local hasDebuff = ns.IsCdmDebuffActive(spellId)
             local hasValidTarget = HasValidTarget()
             local fadesSoon = lastSpellcastTime ~= nil and lastTargetChangeTime ~= nil and
@@ -92,16 +84,7 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
             else
                 cdWidget:Hide()
             end
-
-            -- if not hasValidTarget or hasDebuff then
-            --     cdWidget:Hide()
-            -- else
-            --     cdWidget:Show()
-            -- end
-
-            if prevState ~= cdWidget.isVisible then
-                KillPoller()
-            end
+            -- print("updater finished, time: ", GetTime())
         end)
     end
 
@@ -111,17 +94,17 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
             if spellID ~= spellId then
                 return
             end
-            PollSomeTime()
-            C_Timer.After(durationSec, PollSomeTime)
+            UpdateAfterDelay()
+            C_Timer.After(durationSec, UpdateAfterDelay)
         end
 
         if event == "PLAYER_TARGET_CHANGED" then
-            KillPoller()
+            KillUpdater()
             cdWidget:Hide()
             cdWidget:StopCooldown()
             lastTargetChangeTime = GetTime()
             lastSpellcastTime = nil
-            PollSomeTime()
+            UpdateAfterDelay()
         end
 
         if event == "UNIT_SPELLCAST_SUCCEEDED" then
@@ -131,13 +114,13 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
             end
             lastSpellcastTime = GetTime()
             cdWidget:SetCooldown(lastSpellcastTime, durationSec)
-            local pollTime = durationSec - showThreshold
-            print("Poller sheduled in ", pollTime, " sec")
-            C_Timer.After(pollTime, PollSomeTime)
+            local updateTime = durationSec - showThreshold
+            -- print("Updater sheduled in ", updateTime, " sec")
+            C_Timer.After(updateTime, UpdateAfterDelay)
         end
 
         if event == "PLAYER_ENTERING_WORLD" then
-            PollSomeTime()
+            UpdateAfterDelay()
         end
 
     end
