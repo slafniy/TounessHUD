@@ -75,10 +75,6 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
             local fadesSoon = lastSpellcastTime ~= nil and lastTargetChangeTime ~= nil and
                 lastSpellcastTime > lastTargetChangeTime and hasDebuff and lastSpellcastTime + durationSec - currentTime <= showThreshold
             
-            if fadesSoon then
-                print(currentTime, " - FADES SOON!")
-            end
-            
             if fadesSoon or (hasValidTarget and not hasDebuff) then
                 cdWidget:Show()
             else
