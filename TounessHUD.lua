@@ -18,13 +18,16 @@ local function ReloadProfile()
 end
 
 local function HideCDM()
-    hooksecurefunc(EssentialCooldownViewer, "SetAlpha", function(self, alpha)
-        if alpha ~= 0 then
-            self:SetAlpha(0)
-        end
-    end)
+    for _, viewer in ipairs({ EssentialCooldownViewer, BuffIconCooldownViewer }) do
 
-    EssentialCooldownViewer:SetAlpha(0)
+        hooksecurefunc(viewer, "SetAlpha", function(self, alpha)
+            if alpha ~= 0 then
+                self:SetAlpha(0)
+            end
+        end)
+
+        viewer:SetAlpha(0)
+    end
 end
 
 HideCDM()
