@@ -149,12 +149,16 @@ function ns.AddBuffTracker(cdWidget, spellId, showThreshold, durationSec)
 
             local hasBuff = ns.IsCdmAuraActive(spellId, BuffIconCooldownViewer)
 
-            local fadesSoon = lastSpellcastTime ~= nil and hasBuff and (lastSpellcastTime + durationSec - showThreshold <= currentTime)
-            
-            if fadesSoon or not hasBuff then
+            if not hasBuff then
+                cdWidget:StopCooldown()
                 cdWidget:Show()
-            else
-                cdWidget:Hide()
+            else  -- has buff
+                local fadesSoon = lastSpellcastTime ~= nil and hasBuff and lastSpellcastTime + durationSec - showThreshold <= currentTime
+                if fadesSoon then
+                    cdWidget:Show()
+                else
+                    cdWidget:Hide()
+                end
             end
         end)
     end
