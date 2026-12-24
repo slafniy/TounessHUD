@@ -109,7 +109,9 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
             end
             lastSpellcastTime = GetTime()
             C_Timer.After(updateDelaySec + 0.05, function()  -- to avoid seeing desaturated icon for a while
-                cdWidget:SetCooldown(lastSpellcastTime, durationSec)
+                if lastSpellcastTime ~= nil then
+                    cdWidget:SetCooldown(lastSpellcastTime, durationSec)
+                end
             end)
             local updateTime = durationSec - showThreshold
             -- print("Updater sheduled in ", updateTime, " sec")
