@@ -152,12 +152,15 @@ function ns.AddBuffTracker(cdWidget, spellId, showThreshold, durationSec)
             if not hasBuff then
                 cdWidget:StopCooldown()
                 cdWidget:Show()
+                -- print("spellid ", spellId, " shown")
             else  -- has buff
                 local fadesSoon = lastSpellcastTime ~= nil and hasBuff and lastSpellcastTime + durationSec - showThreshold <= currentTime
                 if fadesSoon then
                     cdWidget:Show()
+                    -- print("spellid ", spellId, " desaturated")
                 else
                     cdWidget:Hide()
+                    -- print("spellid ", spellId, " hidden")
                 end
             end
         end)
