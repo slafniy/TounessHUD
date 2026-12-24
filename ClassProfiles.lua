@@ -7,12 +7,12 @@ ns.SPELL_TRACK_PROFILES = {
         name = "Shadow",
         condition = function() return C_SpellBook.IsSpellInSpellBook(18807) end,  -- has Mind Flay
         mainGroup = {
-            --  [1]spellId  [2]showAfter    [3]trackType
-            {   10894,      3.6,            ns.TRACK_TYPE.DEBUFF }, -- Priest SWP
-            {   10952,      3.6,            ns.TRACK_TYPE.BUFF },   -- Priest Inner Fire
-            {   10947,      2.5,            ns.TRACK_TYPE.SPELL },  -- Priest Mind Blast
-            {   19280,      20.5,           ns.TRACK_TYPE.SPELL },  -- Priest Plague
-            {   1309636,    13,             ns.TRACK_TYPE.SPELL },  -- Priest SWD
+            --  [1]spellId  [2]showThreshold    [3]trackType            [4]cd/duration
+            {   10894,      3.2,                ns.TRACK_TYPE.DEBUFF,   24 },       -- Priest SWP
+            {   10952,      30,                 ns.TRACK_TYPE.BUFF,     60 * 10 },  -- Priest Inner Fire
+            {   10947,      3.2,                ns.TRACK_TYPE.SPELL,    6 },        -- Priest Mind Blast
+            {   19280,      3.2,                ns.TRACK_TYPE.SPELL,    24 },       -- Priest Plague
+            {   1309636,    3.2,                ns.TRACK_TYPE.SPELL,    18 },       -- Priest SWD
         }
     },
     {

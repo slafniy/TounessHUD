@@ -6,9 +6,8 @@ ns.TRACK_TYPE = {
     DEBUFF = 2
 }
 
-function ns.AddSpellTracker(cdWidget, spellId, showAfter)
-    local baseCd, _ = GetSpellBaseCooldown(spellId)
-    local showAfter = showAfter or (1 - ns.DEFAULTS.durationShowThreshold) * baseCd / 1000
+function ns.AddSpellTracker(cdWidget, spellId, showThreshold, cooldown)
+    local showAfter = cooldown - showThreshold
 
     local function EventsHandler(self, event, ...)
         if event == "UNIT_SPELLCAST_SUCCEEDED" then
@@ -38,9 +37,8 @@ function ns.AddSpellTracker(cdWidget, spellId, showAfter)
     cdWidget:SetEventsHandler(EventsHandler, { "SPELL_UPDATE_COOLDOWN", "PLAYER_ENTERING_WORLD", "UNIT_SPELLCAST_SUCCEEDED" })
 end
 
-function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
+function ns.AddDebuffTracker(cdWidget, spellId, showThreshold, durationSec)
     cdWidget:Hide()
-    local durationSec = 24 -- TODO: adjust for each spell
 
     local updateDelaySec = 0.1
     local delayedUpdater = nil
@@ -72,7 +70,7 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
             local hasDebuff = ns.IsCdmDebuffActive(spellId)
             local hasValidTarget = HasValidTarget()
             local fadesSoon = lastSpellcastTime ~= nil and lastTargetChangeTime ~= nil and
-                lastSpellcastTime > lastTargetChangeTime and hasDebuff and lastSpellcastTime + durationSec - currentTime <= showThreshold
+                lastSpellcastTime > lastTargetChangeTime and hasDebuff and (lastSpellcastTime + durationSec - showThreshold <= currentTime)
             
             if fadesSoon or (hasValidTarget and not hasDebuff) then
                 cdWidget:Show()
@@ -127,9 +125,8 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
     cdWidget:SetEventsHandler(OnEvent, { "SPELL_UPDATE_COOLDOWN", "PLAYER_TARGET_CHANGED", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_ENTERING_WORLD" })
 end
 
-function ns.AddBuffTracker(cdWidget, spellId, showThreshold)
+function ns.AddBuffTracker(cdWidget, spellId, showThreshold, durationSec)
     cdWidget:Hide()
-    local durationSec = 24 -- TODO: adjust for each spell
 
     local updateDelaySec = 0.1
     local delayedUpdater = nil
@@ -152,7 +149,7 @@ function ns.AddBuffTracker(cdWidget, spellId, showThreshold)
 
             local hasBuff = ns.IsCdmAuraActive(spellId, BuffIconCooldownViewer)
 
-            local fadesSoon = lastSpellcastTime ~= nil and hasBuff and lastSpellcastTime + durationSec - currentTime <= showThreshold
+            local fadesSoon = lastSpellcastTime ~= nil and hasBuff and (lastSpellcastTime + durationSec - showThreshold <= currentTime)
             
             if fadesSoon or not hasBuff then
                 cdWidget:Show()
