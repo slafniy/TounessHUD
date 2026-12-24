@@ -41,6 +41,10 @@ function ns.CreateDynamicGroup(parent, iconSize, iconSpacing)
             ns.AddDebuffTracker(w, spellId, showAfter)
         end
 
+        if trackType == ns.TRACK_TYPE.BUFF then
+            ns.AddBuffTracker(w, spellId, showAfter)
+        end
+
         UpdatePositions()
     end
 

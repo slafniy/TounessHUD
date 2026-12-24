@@ -20,16 +20,17 @@ function ns.IsCdmDebuffActive(spellId)
     return false
 end
 
--- returns target GUID if target exists, not dead, can be attacked and the GUID is not secret, otherwise returns nil
--- function ns.GetCurrentTargetGuidOrNil()
---     if not UnitExists("target") or UnitIsDead("target") or not UnitCanAttack("player", "target") then
---         return nil
---     end
-
---     local targetGUID = UnitGUID("target")
---     if not canaccessvalue(targetGUID) then
---         return nil
---     end
-
---     return targetGUID
--- end
+function ns.IsCdmAuraActive(spellId, viewer)
+    for _, child in ipairs({ viewer:GetChildren() }) do
+        if child and child.auraInstanceID then
+            local cdId = child.cooldownID ---@diagnostic disable-line: undefined-field
+            if cdId then
+                local info = C_CooldownViewer.GetCooldownViewerCooldownInfo(cdId)
+                if info.spellID == spellId then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end

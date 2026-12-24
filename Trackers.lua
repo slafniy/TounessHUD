@@ -126,3 +126,80 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold)
 
     cdWidget:SetEventsHandler(OnEvent, { "SPELL_UPDATE_COOLDOWN", "PLAYER_TARGET_CHANGED", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_ENTERING_WORLD" })
 end
+
+function ns.AddBuffTracker(cdWidget, spellId, showThreshold)
+    cdWidget:Hide()
+    local durationSec = 24 -- TODO: adjust for each spell
+
+    local updateDelaySec = 0.1
+    local delayedUpdater = nil
+    local lastSpellcastTime = nil
+
+    local function KillUpdater()
+        if delayedUpdater ~= nil then
+            delayedUpdater:Cancel()
+            delayedUpdater = nil
+            -- print("Updater killed, time: ", GetTime())
+        end
+    end
+
+    local function UpdateAfterDelay()
+        KillUpdater()
+        
+        -- print("new updater sheduled, time: ", GetTime())
+        delayedUpdater = C_Timer.NewTimer(updateDelaySec, function()
+            local currentTime = GetTime()
+
+            local hasBuff = ns.IsCdmAuraActive(spellId, BuffIconCooldownViewer)
+
+            local fadesSoon = lastSpellcastTime ~= nil and hasBuff and lastSpellcastTime + durationSec - currentTime <= showThreshold
+            
+            if fadesSoon or not hasBuff then
+                cdWidget:Show()
+            else
+                cdWidget:Hide()
+            end
+        end)
+    end
+
+    local function OnEvent(self, event, ...)
+        if event == "SPELL_UPDATE_COOLDOWN" then
+            local spellID, _, _, _, _ = ...
+            if spellID ~= spellId then
+                return
+            end
+            UpdateAfterDelay()
+            C_Timer.After(durationSec, UpdateAfterDelay)
+        end
+
+        if event == "UNIT_SPELLCAST_SUCCEEDED" then
+            local unitTarget, _, spellID, _ = ...
+            if unitTarget ~= "player" or spellID ~= spellId then
+                return
+            end
+            lastSpellcastTime = GetTime()
+            C_Timer.After(updateDelaySec + 0.05, function()  -- to avoid seeing desaturated icon for a while
+                if lastSpellcastTime ~= nil then
+                    cdWidget:SetCooldown(lastSpellcastTime, durationSec)
+                end
+            end)
+            local updateTime = durationSec - showThreshold
+            C_Timer.After(updateTime, UpdateAfterDelay)
+        end
+
+        if event == "PLAYER_ENTERING_WORLD" then
+            UpdateAfterDelay()
+        end
+
+        if event == "UNIT_AURA" then
+            local unitTarget, _ = ...
+            if unitTarget ~= "player" then
+                return
+            end
+            UpdateAfterDelay()
+        end
+
+    end
+
+    cdWidget:SetEventsHandler(OnEvent, { "SPELL_UPDATE_COOLDOWN", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_ENTERING_WORLD", "UNIT_AURA" })
+end

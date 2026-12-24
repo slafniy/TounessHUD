@@ -9,6 +9,7 @@ ns.SPELL_TRACK_PROFILES = {
         mainGroup = {
             --  [1]spellId  [2]showAfter    [3]trackType
             {   10894,      3.6,            ns.TRACK_TYPE.DEBUFF }, -- Priest SWP
+            {   10952,      3.6,            ns.TRACK_TYPE.BUFF },   -- Priest Inner Fire
             {   10947,      2.5,            ns.TRACK_TYPE.SPELL },  -- Priest Mind Blast
             {   19280,      20.5,           ns.TRACK_TYPE.SPELL },  -- Priest Plague
             {   1309636,    13,             ns.TRACK_TYPE.SPELL },  -- Priest SWD
