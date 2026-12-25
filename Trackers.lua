@@ -67,7 +67,7 @@ function ns.AddDebuffTracker(cdWidget, spellId, showThreshold, durationSec)
         delayedUpdater = C_Timer.NewTimer(updateDelaySec, function()
             local currentTime = GetTime()
 
-            local hasDebuff = ns.IsCdmDebuffActive(spellId)
+            local hasDebuff = ns.IsCdmAuraActive(spellId, EssentialCooldownViewer)
             local hasValidTarget = HasValidTarget()
             local fadesSoon = lastSpellcastTime ~= nil and lastTargetChangeTime ~= nil and
                 lastSpellcastTime > lastTargetChangeTime and hasDebuff and (lastSpellcastTime + durationSec - showThreshold <= currentTime)
