@@ -28,5 +28,17 @@ ns.SPELL_TRACK_PROFILES = {
             {   6343,       3,              ns.TRACK_TYPE.SPELL }, -- удар грома
             {   72,         3,              ns.TRACK_TYPE.SPELL }, -- удар щитом
         }
+    },
+    {
+        name = "Paladin",
+        condition = function()
+            local _, classFile, _ = UnitClass("player")
+            return classFile == "PALADIN"
+        end,
+        mainGroup = {
+            --  [1]spellId  [2]showThreshold    [3]trackType            [4]cd/duration  [5]group
+            {   20271,      3,                  ns.TRACK_TYPE.SPELL,    10,             "main" }, -- Judgement
+            {   678,        3,                  ns.TRACK_TYPE.SPELL,    10,             "main" }, -- Священный удар
+        }
     }
 }
